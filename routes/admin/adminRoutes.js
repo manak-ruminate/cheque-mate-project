@@ -8,6 +8,7 @@ router.use(authMiddleware);
 router.use(roleMiddleware(['admin']));
 
 router.get('/stats', adminController.getStats);
+router.get('/dashboard', adminController.getStats);
 router.get('/online-stats', adminController.getOnlineStats);
 router.get('/revenue-history', adminController.getRevenueHistory);
 router.get('/ad-revenue', adminController.getAdStats);

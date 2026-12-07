@@ -8,24 +8,25 @@ router.use(authMiddleware);
 router.use(roleMiddleware(['admin']));
 
 // Admin Routes (mounted under /api/admin)
-router.get('/stats', adminController.getStats);
-router.get('/online-stats', adminController.getOnlineStats);
-router.get('/revenue-history', adminController.getRevenueHistory);
-router.get('/activity', adminController.getRecentActivity);
 
-router.get('/support-tickets', adminController.getSupportTickets);
-router.post('/support-tickets/:id/reply', adminController.replyToTicket);
+router.get('/dashboard', adminController.dashboard);
+router.get('/live-sessions', adminController.getLiveSessions);
+router.get('/revenue-trends', adminController.getRevenueTrends);
+router.get('/activity-feed', adminController.getActivityFeed);
 
-router.get('/configs', adminController.getConfigs);
-router.post('/configs', adminController.updateConfig);
+router.get('/tickets', adminController.listTickets);
+router.post('/tickets/:id/respond', adminController.respondToTicket);
 
-router.post('/plans', adminController.createPlan);
-router.put('/plans/:id', adminController.updatePlan);
-router.post('/plans/:id/toggle', adminController.togglePlan);
+router.get('/settings', adminController.listSettings);
+router.post('/settings', adminController.saveSetting);
 
-router.get('/telemetry/subscriptions', adminController.getTelemetrySubscriptions);
+router.post('/tiers', adminController.addTier);
+router.put('/tiers/:id', adminController.editTier);
+router.post('/tiers/:id/status', adminController.switchTierStatus);
+
+router.get('/metrics/subscriptions', adminController.getSubscriptionMetrics);
 router.get('/telemetry/communication', adminController.getTelemetryCommunication);
 router.get('/telemetry/usage', adminController.getTelemetryUsage);
-router.get('/telemetry/latest-purchase', adminController.getTelemetryLatestPurchase);
+router.get('/metrics/latest-order', adminController.getLatestOrderMetric);
 
 module.exports = router;

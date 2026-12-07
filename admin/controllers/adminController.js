@@ -8,8 +8,8 @@ function getClientIp(req) {
 }
 
 const adminController = {
-  // GET /api/admin/stats
-  getStats: async (req, res) => {
+  // GET /api/admin/dashboard
+  dashboard: async (req, res) => {
     try {
       const [[{ totalUsers }]] = await db.query('SELECT COUNT(*) AS totalUsers FROM profiles');
       const [[{ activeDailyUsers }]] = await db.query(
@@ -58,8 +58,8 @@ const adminController = {
     }
   },
 
-  // GET /api/admin/online-stats
-  getOnlineStats: async (req, res) => {
+  // GET /api/admin/live-sessions
+  getLiveSessions: async (req, res) => {
     try {
       const [[{ activeSessions }]] = await db
         .query('SELECT COUNT(*) AS activeSessions FROM web_sessions WHERE session_end IS NULL')
@@ -86,8 +86,8 @@ const adminController = {
     }
   },
 
-  // GET /api/admin/revenue-history
-  getRevenueHistory: async (req, res) => {
+  // GET /api/admin/revenue-trends
+  getRevenueTrends: async (req, res) => {
     try {
       const [rows] = await db.query(
         'SELECT * FROM revenue_snapshots ORDER BY snapshot_date ASC LIMIT 30'
@@ -122,8 +122,8 @@ const adminController = {
     }
   },
 
-  // GET /api/admin/activity?page=1&limit=10
-  getRecentActivity: async (req, res) => {
+  // GET /api/admin/activity-feed?page=1&limit=10
+  getActivityFeed: async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const offset = (page - 1) * limit;
@@ -161,8 +161,8 @@ const adminController = {
     }
   },
 
-  // GET /api/admin/support-tickets?page=1&limit=10
-  getSupportTickets: async (req, res) => {
+  // GET /api/admin/tickets?page=1&limit=10
+  listTickets: async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const offset = (page - 1) * limit;
@@ -197,8 +197,8 @@ const adminController = {
     }
   },
 
-  // POST /api/admin/support-tickets/:id/reply
-  replyToTicket: async (req, res) => {
+  // POST /api/admin/tickets/:id/respond
+  respondToTicket: async (req, res) => {
     try {
       const replyText = req.body.message !== undefined ? req.body.message : req.body.reply;
       const requestedStatus = String(req.body.status || 'resolved').toLowerCase();
@@ -229,8 +229,8 @@ const adminController = {
     }
   },
 
-  // GET /api/admin/configs
-  getConfigs: async (req, res) => {
+  // GET /api/admin/settings
+  listSettings: async (req, res) => {
     try {
       const configs = await getAllConfigs({ maskSecrets: true });
       return res.json(
@@ -245,8 +245,8 @@ const adminController = {
     }
   },
 
-  // POST /api/admin/configs
-  updateConfig: async (req, res) => {
+  // POST /api/admin/settings
+  saveSetting: async (req, res) => {
     try {
       const configKey = req.body.config_key || req.body.key;
       const configValue = req.body.config_value !== undefined ? req.body.config_value : req.body.value;
@@ -271,8 +271,8 @@ const adminController = {
     }
   },
 
-  // POST /api/admin/plans
-  createPlan: async (req, res) => {
+  // POST /api/admin/tiers
+  addTier: async (req, res) => {
     try {
       const { name, slug, scans = 0, price_inr = 0, price_usd = 0, features = [], is_active = true } = req.body || {};
       if (!name || !slug) {
@@ -308,8 +308,8 @@ const adminController = {
     }
   },
 
-  // PUT /api/admin/plans/:id
-  updatePlan: async (req, res) => {
+  // PUT /api/admin/tiers/:id
+  editTier: async (req, res) => {
     try {
       const { id } = req.params;
       const { name, scans, price_inr, price_usd, features, is_active } = req.body || {};
@@ -359,8 +359,8 @@ const adminController = {
     }
   },
 
-  // POST /api/admin/plans/:id/toggle
-  togglePlan: async (req, res) => {
+  // POST /api/admin/tiers/:id/status
+  switchTierStatus: async (req, res) => {
     try {
       const { id } = req.params;
       const [[plan]] = await db.query('SELECT id, is_active FROM subscription_tiers WHERE id = ? LIMIT 1', [id]);
@@ -378,8 +378,8 @@ const adminController = {
     }
   },
 
-  // GET /api/admin/telemetry/subscriptions
-  getTelemetrySubscriptions: async (req, res) => {
+  // GET /api/admin/metrics/subscriptions
+  getSubscriptionMetrics: async (req, res) => {
     try {
       const [rows] = await db.query(
         `SELECT s.id, s.user_id, s.plan_type, s.status, s.start_date, s.end_date,
@@ -478,8 +478,8 @@ const adminController = {
     }
   },
 
-  // GET /api/admin/telemetry/latest-purchase
-  getTelemetryLatestPurchase: async (req, res) => {
+  // GET /api/admin/metrics/latest-order
+  getLatestOrderMetric: async (req, res) => {
     try {
       const [rows] = await db.query(
         `SELECT s.*, p.email, p.full_name
